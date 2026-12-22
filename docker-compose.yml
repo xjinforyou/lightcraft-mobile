@@ -1,0 +1,18 @@
+services:
+  lightcraft-gateway:
+    build: .
+    container_name: lightcraft-gateway
+    restart: unless-stopped
+    environment:
+      # .env 파일에서 읽는다. 실제 값은 .env에만 두고 Git에 올리지 않는다.
+      ADMIN_TOKEN: ${ADMIN_TOKEN:?ADMIN_TOKEN을 .env에 설정하세요}
+      TZ: Asia/Seoul
+    ports:
+      # 공유기 포트포워딩은 하지 않는다. 집 안 + Tailscale에서만 닿게 둔다.
+      - "8787:8787"
+    volumes:
+      - ./data:/data
+      # 원본 사진 폴더 (읽기 전용). .env의 PHOTOS_PATH로 실제 NAS 경로를 지정한다.
+      - ${PHOTOS_PATH:-./photos}:/photos:ro
+    tmpfs:
+      - /tmp
